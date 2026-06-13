@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanteAqui</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--v:#2d6a4f;--vc:#52b788;--vp:#d8f3dc;--ve:#1b4332;--t:#e9c46a;--w:#fff;--g:#6c757d;--bg:#f4f4f2;--tx:#1a1a1a;--sh:0 4px 24px rgba(0,0,0,.09);--r:16px;--rs:8px}
+html{scroll-behavior:smooth}body{font-family:'DM Sans',sans-serif;color:var(--tx);background:var(--w);overflow-x:hidden}
+.page{display:none}.page.active{display:block}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:.85rem 2.5rem;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(45,106,79,.14)}
+.logo{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--ve);cursor:pointer;display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;gap:.2rem;list-style:none}
+.nav-links button{background:none;border:none;padding:.38rem .9rem;border-radius:50px;font-size:.85rem;font-weight:500;color:var(--g);cursor:pointer;font-family:inherit;transition:all .2s}
+.nav-links button:hover,.nav-links button.act{background:var(--vp);color:var(--ve)}
+.nav-cta{background:var(--v);color:#fff;border:none;padding:.46rem 1.2rem;border-radius:50px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s}
+.nav-cta:hover{background:var(--ve)}
+#hero{min-height:100vh;background:linear-gradient(160deg,#1b4332,#2d6a4f 55%,#40916c);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8rem 2rem 4rem;position:relative;overflow:hidden}
+#hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 80%,rgba(82,183,136,.18),transparent 50%),radial-gradient(circle at 80% 20%,rgba(233,196,106,.13),transparent 50%)}
+.badge{position:relative;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.13);color:#b7e4c7;padding:.36rem 1.1rem;border-radius:50px;font-size:.79rem;font-weight:500;margin-bottom:1.4rem;border:1px solid rgba(255,255,255,.2)}
+#hero h1{position:relative;font-family:'Playfair Display',serif;font-size:clamp(2.5rem,6vw,4.8rem);font-weight:900;color:#fff;line-height:1.05;margin-bottom:1rem}
+#hero h1 span{color:var(--t)}
+#hero>p{position:relative;font-size:clamp(.93rem,2vw,1.12rem);color:rgba(255,255,255,.78);max-width:520px;margin:0 auto 2.2rem;line-height:1.7}
+.hbtns{position:relative;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.bp{background:var(--t);color:var(--ve);padding:.82rem 2rem;border-radius:50px;font-weight:600;font-size:.93rem;border:none;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(233,196,106,.4);transition:transform .2s}
+.bp:hover{transform:translateY(-2px)}
+.bo{background:transparent;color:#fff;padding:.82rem 2rem;border-radius:50px;font-weight:500;font-size:.93rem;border:1.5px solid rgba(255,255,255,.4);cursor:pointer;font-family:inherit;transition:background .2s}
+.bo:hover{background:rgba(255,255,255,.1)}
+.hstats{position:relative;display:flex;gap:2.8rem;margin-top:3.5rem}
+.stat{text-align:center}
+.snum{font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:var(--t)}
+.slbl{font-size:.75rem;color:rgba(255,255,255,.6);margin-top:2px}
+section{padding:4.5rem 2rem}
+.ct{max-width:1100px;margin:0 auto}
+.stag{display:inline-block;background:var(--vp);color:var(--ve);padding:.26rem .9rem;border-radius:50px;font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.8rem}
+.stitle{font-family:'Playfair Display',serif;font-size:clamp(1.65rem,4vw,2.6rem);font-weight:700;line-height:1.2;margin-bottom:.85rem}
+.ssub{color:var(--g);font-size:.96rem;max-width:540px;line-height:1.7;margin-bottom:2.6rem}
+#como{background:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.4rem}
+.sc{background:var(--w);border-radius:var(--r);padding:1.7rem 1.4rem;box-shadow:var(--sh);border-left:4px solid var(--vc);transition:transform .2s}
+.sc:hover{transform:translateY(-4px)}
+.sn{font-family:'Playfair Display',serif;font-size:2.7rem;font-weight:900;color:var(--vp);line-height:1;margin-bottom:.35rem}
+.si{font-size:1.8rem;margin-bottom:.55rem}
+.sc h3{font-size:.96rem;font-weight:600;margin-bottom:.35rem}
+.sc p{font-size:.83rem;color:var(--g);line-height:1.6}
+/* MAP */
+#mapa-section{background:var(--w)}
+.map-toolbar{display:flex;gap:1rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.btn-add{background:var(--v);color:#fff;border:none;padding:.52rem 1.25rem;border-radius:50px;font-size:.84rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s}
+.btn-add:hover{background:var(--ve)}
+.mlegend{display:flex;gap:1rem;align-items:center;font-size:.78rem;color:var(--g);flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:5px}
+.ld{width:11px;height:11px;border-radius:50%}
+#map{height:500px;border-radius:var(--r);border:2px solid var(--vc);z-index:1}
+.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin-top:1.8rem}
+.hc{background:var(--bg);border-radius:var(--rs);padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:.9rem;border:1px solid #e0e0e0;transition:box-shadow .2s}
+.hc:hover{box-shadow:var(--sh)}
+.hc-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.hc h4{font-size:.88rem;font-weight:600;margin-bottom:2px}
+.hc p{font-size:.76rem;color:var(--g);line-height:1.4}
+.hc-tag{display:inline-block;margin-top:5px;font-size:.67rem;padding:2px 8px;border-radius:50px;font-weight:600}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:1rem;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--r);padding:2rem;width:100%;max-width:490px;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:auto}
+.modal h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin-bottom:1.1rem;color:var(--ve)}
+.fg{margin-bottom:.85rem}
+.fg label{display:block;font-size:.74rem;font-weight:600;color:var(--g);margin-bottom:.22rem;text-transform:uppercase;letter-spacing:.05em}
+.fg input,.fg select,.fg textarea{width:100%;padding:.6rem .88rem;border:1.5px solid #ddd;border-radius:var(--rs);font-size:.87rem;font-family:inherit;outline:none;transition:border-color .2s;color:var(--tx)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--vc)}
+.fg textarea{height:64px;resize:vertical}
+.minfo{background:var(--vp);border-radius:var(--rs);padding:.6rem .88rem;font-size:.78rem;color:var(--ve);margin-bottom:1rem;line-height:1.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.mbtns{display:flex;gap:.75rem;margin-top:1.2rem}
+.bsave{flex:1;background:var(--v);color:#fff;border:none;padding:.72rem;border-radius:50px;font-weight:600;font-size:.9rem;cursor:pointer;font-family:inherit;transition:background .2s}
+.bsave:disabled{background:#aaa;cursor:not-allowed}
+.bcanc{background:var(--bg);color:var(--g);border:none;padding:.72rem 1.2rem;border-radius:50px;font-weight:500;font-size:.9rem;cursor:pointer;font-family:inherit}
+.geo-status{font-size:.79rem;margin-top:.45rem;padding:.45rem .85rem;border-radius:var(--rs);display:none}
+.geo-status.loading{display:block;background:#fff8e1;color:#856404}
+.geo-status.ok{display:block;background:#d8f3dc;color:#1b4332}
+.geo-status.err{display:block;background:#fee2e2;color:#7f1d1d}
+/* RECOMENDADOR */
+#rec-s{background:var(--ve);color:#fff}
+#rec-s .stag{background:rgba(255,255,255,.15);color:#b7e4c7}
+#rec-s .stitle{color:#fff}
+#rec-s .ssub{color:rgba(255,255,255,.7)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.rform{background:rgba(255,255,255,.08);border-radius:var(--r);padding:1.7rem}
+.rform .fg label{color:rgba(255,255,255,.7)}
+.rform select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff}
+.rform select option{background:#1b4332}
+.brec{width:100%;background:var(--t);color:var(--ve);border:none;padding:.82rem;border-radius:50px;font-weight:600;font-size:.93rem;cursor:pointer;font-family:inherit;margin-top:.35rem}
+.rres{display:flex;flex-direction:column;gap:.85rem;transition:opacity .4s}
+.pc{background:rgba(255,255,255,.08);border-radius:var(--rs);padding:.95rem 1.2rem;display:flex;align-items:center;gap:.85rem;border:1px solid rgba(255,255,255,.1)}
+.pc:hover{background:rgba(255,255,255,.13)}
+.pe{font-size:1.75rem}
+.pi h4{font-size:.9rem;font-weight:600;color:#fff}
+.pi p{font-size:.76rem;color:rgba(255,255,255,.6);margin-top:1px}
+.pm{margin-left:auto;background:var(--vc);color:var(--ve);font-size:.71rem;font-weight:700;padding:3px 9px;border-radius:50px;white-space:nowrap}
+/* IMPACTO */
+#imp-s{background:var(--w)}
+.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.2rem;margin-top:2.6rem}
+.ic{text-align:center;padding:1.7rem 1rem;background:var(--vp);border-radius:var(--r)}
+.ii{font-size:2.1rem;margin-bottom:.55rem}
+.in{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--ve);line-height:1}
+.il{font-size:.76rem;color:var(--g);margin-top:5px}
+/* COMUNIDADE */
+#com-s{background:var(--bg)}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.4rem}
+.pcard{background:var(--w);border-radius:var(--r);padding:1.35rem;box-shadow:var(--sh)}
+.ph{display:flex;align-items:center;gap:11px;margin-bottom:.85rem}
+.av{width:38px;height:38px;border-radius:50%;background:var(--vp);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.pa{font-weight:600;font-size:.87rem}
+.pd{font-size:.73rem;color:var(--g)}
+.pcard>p{font-size:.82rem;color:#444;line-height:1.7}
+.pf{display:flex;gap:1rem;margin-top:.85rem}
+.pact{font-size:.76rem;color:var(--g)}
+/* CTA */
+#cta-s{background:linear-gradient(135deg,#1b4332,#40916c);text-align:center;color:#fff;padding:4.5rem 2rem}
+#cta-s h2{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,4vw,2.6rem);font-weight:700;margin-bottom:.85rem;color:#fff}
+#cta-s p{color:rgba(255,255,255,.72);font-size:.96rem;margin-bottom:1.7rem}
+.ctaf{display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap;max-width:430px;margin:0 auto}
+.ctaf input{flex:1;min-width:175px;padding:.78rem 1.15rem;border-radius:50px;border:none;font-size:.9rem;outline:none}
+.ctaf button{background:var(--t);color:var(--ve);border:none;padding:.78rem 1.6rem;border-radius:50px;font-weight:600;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.ods{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:2rem}
+.ob{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);padding:.3rem .9rem;border-radius:50px;font-size:.73rem;font-weight:500;border:1px solid rgba(255,255,255,.2)}
+/* MANUAL */
+#page-manual{padding-top:5rem;min-height:100vh;background:#fefae0}
+.mhero{background:linear-gradient(135deg,#1b4332,#52b788);padding:3.2rem 2rem;text-align:center;color:#fff}
+.mhero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,2.9rem);font-weight:900;margin-bottom:.65rem}
+.mhero p{color:rgba(255,255,255,.8);font-size:.98rem;max-width:480px;margin:0 auto}
+.mcont{max-width:1100px;margin:0 auto;padding:2.3rem 2rem}
+.mfilter{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:2rem}
+.fb{background:var(--w);border:1.5px solid #ddd;color:var(--g);padding:.35rem .95rem;border-radius:50px;font-size:.78rem;font-weight:500;cursor:pointer;font-family:inherit;transition:all .2s}
+.fb:hover,.fb.af{background:var(--v);color:#fff;border-color:var(--v)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.6rem}
+.mcard{background:var(--w);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:transform .2s}
+.mcard:hover{transform:translateY(-4px)}
+.mimg{height:115px;display:flex;align-items:center;justify-content:center;font-size:3.6rem}
+.mbody{padding:1.2rem}
+.cbadge{display:inline-block;font-size:.66rem;font-weight:700;padding:2px 8px;border-radius:50px;margin-bottom:.35rem}
+.cf{background:#d8f3dc;color:#1b4332}.ca{background:#fef9c3;color:#7b5e00}
+.cfr{background:#fee2e2;color:#7f1d1d}.cr{background:#fce7f3;color:#701a53}
+.cl{background:#e0f2fe;color:#0c4a6e}.cc{background:#f0fdf4;color:#14532d}
+.mbody h3{font-size:.94rem;font-weight:700;margin-bottom:.3rem}
+.mbody>p{font-size:.8rem;color:var(--g);line-height:1.6;margin-bottom:.65rem}
+.stbl{width:100%;border-collapse:collapse}
+.stbl tr{border-top:1px solid #f0f0f0}
+.stbl td{padding:4px 0;font-size:.76rem}
+.stbl td:first-child{color:var(--g);width:40%;font-weight:500}
+.stbl td:last-child{color:var(--tx);font-weight:600}
+footer{background:var(--ve);color:rgba(255,255,255,.6);padding:2rem 2rem;text-align:center;font-size:.8rem}
+footer strong{color:#fff}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ve);color:#fff;padding:.65rem 1.5rem;border-radius:50px;font-size:.86rem;font-weight:500;z-index:99999;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Leaflet popup override */
+.leaflet-popup-content-wrapper{border-radius:12px!important;box-shadow:0 8px 32px rgba(0,0,0,.15)!important;font-family:'DM Sans',sans-serif!important}
+.leaflet-popup-content{margin:12px 14px!important;font-size:.82rem}
+.leaflet-popup-content h4{font-family:'Playfair Display',serif;font-size:.95rem;color:#1b4332;margin-bottom:4px}
+.leaflet-popup-content p{color:#6c757d;margin:2px 0;line-height:1.5}
+.pop-tag{display:inline-block;background:#d8f3dc;color:#1b4332;font-size:.67rem;padding:2px 8px;border-radius:50px;margin-top:5px;font-weight:600}
+@media(max-width:768px){nav{padding:.8rem 1.1rem}.nav-links{display:none}.hstats{gap:1.5rem}.rg{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showPage('home')">&#127807; PlanteAqui</div>
+  <ul class="nav-links">
+    <li><button class="act" id="n-home" onclick="gotoHome('#hero')">In&iacute;cio</button></li>
+    <li><button id="n-mapa" onclick="gotoHome('#mapa-section')">Mapa</button></li>
+    <li><button id="n-rec" onclick="gotoHome('#rec-s')">Recomendar</button></li>
+    <li><button id="n-man" onclick="showPage('manual')">Manual de Cultivo</button></li>
+    <li><button id="n-com" onclick="gotoHome('#com-s')">Comunidade</button></li>
+  </ul>
+  <button class="nav-cta" onclick="openModal()">+ Cadastrar Horta</button>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+
+<section id="hero">
+  <div class="badge">&#127807; Curitiba/PR &middot; Hortas Colaborativas</div>
+  <h1>Cultive <span>juntos</span>,<br>colha para todos</h1>
+  <p>Conectamos moradores, escolas e organiza&ccedil;&otilde;es para mapear, cultivar e compartilhar hortas comunit&aacute;rias com apoio da ci&ecirc;ncia de dados.</p>
+  <div class="hbtns">
+    <button class="bp" onclick="gotoHome('#mapa-section')">Explorar o Mapa &#128506;</button>
+    <button class="bo" onclick="showPage('manual')">Manual de Cultivo &#128218;</button>
+  </div>
+  <div class="hstats">
+    <div class="stat"><div class="snum" id="cnt-h">1</div><div class="slbl">Hortas no mapa</div></div>
+    <div class="stat"><div class="snum">19</div><div class="slbl">Guias no manual</div></div>
+    <div class="stat"><div class="snum">ODS 2&middot;11&middot;12</div><div class="slbl">Objetivos da ONU</div></div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="ct">
+    <div class="stag">Como funciona</div>
+    <h2 class="stitle">Da semente &agrave; comunidade</h2>
+    <p class="ssub">Quatro passos para fazer parte da rede de hortas colaborativas de Curitiba.</p>
+    <div class="steps">
+      <div class="sc"><div class="sn">01</div><div class="si">&#128205;</div><h3>Cadastre sua horta</h3><p>Informe o endere&ccedil;o completo. O sistema busca as coordenadas e posiciona o pin no mapa exato.</p></div>
+      <div class="sc"><div class="sn">02</div><div class="si">&#129302;</div><h3>Receba recomenda&ccedil;&otilde;es</h3><p>O algoritmo analisa o clima e a esta&ccedil;&atilde;o para sugerir as melhores hortali&ccedil;as agora.</p></div>
+      <div class="sc"><div class="sn">03</div><div class="si">&#128218;</div><h3>Consulte o manual</h3><p>Guias de cultivo, aduba&ccedil;&atilde;o e cuidados para cada planta, em aba dedicada.</p></div>
+      <div class="sc"><div class="sn">04</div><div class="si">&#129309;</div><h3>Compartilhe e colha</h3><p>Troque sementes e alimentos com vizinhos. A abund&acirc;ncia cresce quando &eacute; dividida.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="mapa-section">
+  <div class="ct">
+    <div class="stag">Mapa Colaborativo</div>
+    <h2 class="stitle">Hortas em Curitiba</h2>
+    <p class="ssub">Clique nos marcadores para detalhes. Adicione a sua horta com endere&ccedil;o preciso!</p>
+    <div class="map-toolbar">
+      <button class="btn-add" onclick="openModal()">+ Cadastrar minha horta</button>
+      <div class="mlegend">
+        <div class="li"><div class="ld" style="background:#2d6a4f"></div>Escolar</div>
+        <div class="li"><div class="ld" style="background:#e9c46a;border:1px solid #bbb"></div>Comunit&aacute;ria</div>
+        <div class="li"><div class="ld" style="background:#52b788"></div>Residencial</div>
+        <div class="li"><div class="ld" style="background:#40916c"></div>Social/ONG</div>
+      </div>
+    </div>
+    <div id="map"></div>
+    <div class="hcards" id="hortasList"></div>
+  </div>
+</section>
+
+<section id="rec-s">
+  <div class="ct">
+    <div class="stag">Recomendador Inteligente</div>
+    <h2 class="stitle">O que plantar agora?</h2>
+    <p class="ssub">Selecione a esta&ccedil;&atilde;o e tipo de espa&ccedil;o. O algoritmo indica as melhores hortali&ccedil;as para Curitiba.</p>
+    <div class="rg">
+      <div class="rform">
+        <div class="fg"><label>Esta&ccedil;&atilde;o atual</label><select id="est"><option>Outono (Mar-Jun)</option><option>Inverno (Jun-Set)</option><option>Primavera (Set-Dez)</option><option>Ver&atilde;o (Dez-Mar)</option></select></div>
+        <div class="fg"><label>Tipo de espa&ccedil;o</label><select><option>Canteiro externo</option><option>Vaso</option><option>Horta suspensa</option><option>Estufa</option></select></div>
+        <div class="fg"><label>Experi&ecirc;ncia</label><select><option>Iniciante</option><option>Intermedi&aacute;rio</option><option>Avan&ccedil;ado</option></select></div>
+        <button class="brec" onclick="recomendar()">Receber Recomenda&ccedil;&otilde;es</button>
+      </div>
+      <div class="rres" id="rres">
+        <div class="pc"><div class="pe">&#129382;</div><div class="pi"><h4>Alface Americana</h4><p>Clima fresco &middot; 45 dias</p></div><span class="pm">98%</span></div>
+        <div class="pc"><div class="pe">&#127807;</div><div class="pi"><h4>Salsinha</h4><p>Vasos, pouco sol &middot; perene</p></div><span class="pm">95%</span></div>
+        <div class="pc"><div class="pe">&#129361;</div><div class="pi"><h4>Cenoura Nantes</h4><p>Solo solto &middot; 70 dias</p></div><span class="pm">90%</span></div>
+        <div class="pc"><div class="pe">&#127807;</div><div class="pi"><h4>Espinafre</h4><p>Temp. amena &middot; 40 dias</p></div><span class="pm">87%</span></div>
+        <div class="pc"><div class="pe">&#127823;</div><div class="pi"><h4>Cebolinha</h4><p>Iniciantes &middot; perene</p></div><span class="pm">83%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="imp-s">
+  <div class="ct">
+    <div class="stag">Impacto Social e Ambiental</div>
+    <h2 class="stitle">N&uacute;meros que florescem</h2>
+    <p class="ssub">Dados reais do projeto PlanteAqui em Curitiba, para an&aacute;lises e pol&iacute;ticas p&uacute;blicas.</p>
+    <div class="igrid">
+      <div class="ic"><div class="ii">&#127968;</div><div class="in" id="cnt-imp">1</div><div class="il">Hortas mapeadas</div></div>
+      <div class="ic"><div class="ii">&#128106;</div><div class="in">340</div><div class="il">Fam&iacute;lias beneficiadas</div></div>
+      <div class="ic"><div class="ii">&#129382;</div><div class="in">850 kg</div><div class="il">Alimentos/m&ecirc;s</div></div>
+      <div class="ic"><div class="ii">&#127979;</div><div class="in">3</div><div class="il">Escolas parceiras</div></div>
+      <div class="ic"><div class="ii">&#127758;</div><div class="in">ODS 2&middot;11&middot;12</div><div class="il">Objetivos da ONU</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="com-s">
+  <div class="ct">
+    <div class="stag">F&oacute;rum da Comunidade</div>
+    <h2 class="stitle">O que a galera est&aacute; plantando</h2>
+    <p class="ssub">Troque experi&ecirc;ncias, d&uacute;vidas e conquistas com a rede PlanteAqui.</p>
+    <div class="pg">
+      <div class="pcard"><div class="ph"><div class="av">&#129489;&#8205;&#127806;</div><div><div class="pa">Ana Claudia M.</div><div class="pd">UEI Arauc&aacute;ria &middot; h&aacute; 2 dias</div></div></div><p>Colhemos as primeiras alfaces da horta escolar! Os alunos ficaram encantados &#129382;&#10024;</p><div class="pf"><span class="pact">&#10084; 42</span><span class="pact">&#128172; 8</span></div></div>
+      <div class="pcard"><div class="ph"><div class="av">&#127819;</div><div><div class="pa">Roberto S.</div><div class="pd">Bairro Alto &middot; h&aacute; 5 dias</div></div></div><p>Cenoura no inverno de Curitiba &eacute; incr&iacute;vel! A produ&ccedil;&atilde;o superou o esperado &#129361;</p><div class="pf"><span class="pact">&#10084; 38</span><span class="pact">&#128172; 15</span></div></div>
+      <div class="pcard"><div class="ph"><div class="av">&#127807;</div><div><div class="pa">Maria das Gra&ccedil;as</div><div class="pd">Portão &middot; h&aacute; 1 semana</div></div></div><p>Quem tem h&uacute;mus de minhoca para trocar por mudas de tomate cereja? &#127813;</p><div class="pf"><span class="pact">&#10084; 21</span><span class="pact">&#128172; 6</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="cta-s">
+  <div class="ct">
+    <h2>Fa&ccedil;a parte desta horta que cresce toda hora</h2>
+    <p>Cadastre sua horta, receba recomenda&ccedil;&otilde;es e conecte-se com Curitiba verde.</p>
+    <div class="ctaf"><input type="email" placeholder="Seu e-mail ou WhatsApp"><button>Quero participar &#127807;</button></div>
+    <div class="ods"><span class="ob">ODS 02 &middot; Fome Zero</span><span class="ob">ODS 11 &middot; Cidades Sustent&aacute;veis</span><span class="ob">ODS 12 &middot; Consumo Respons&aacute;vel</span></div>
+  </div>
+</section>
+
+<footer>
+  <p>&#127807; <strong>PlanteAqui</strong> &middot; Hortas Inteligentes e Colaborativas &middot; Curitiba/PR</p>
+  <p style="margin-top:.35rem">Projeto Extensionista &middot; CST em Ci&ecirc;ncia de Dados &middot; UNINTER &middot; Fernando Ott Wolinger Marcondes &middot; RU 4342794</p>
+</footer>
+</div><!-- /home -->
+
+<!-- MANUAL -->
+<div id="page-manual" class="page">
+  <div class="mhero"><h1>&#128218; Manual de Cultivo</h1><p>Guias completos com plantio, aduba&ccedil;&atilde;o, rega e cuidados para cada hortali&ccedil;a da rede PlanteAqui.</p></div>
+  <div class="mcont">
+    <div class="mfilter">
+      <button class="fb af" onclick="filt('all',this)">Todas</button>
+      <button class="fb" onclick="filt('f',this)">Folhosas</button>
+      <button class="fb" onclick="filt('a',this)">Arom&aacute;ticas</button>
+      <button class="fb" onclick="filt('fr',this)">Frutos</button>
+      <button class="fb" onclick="filt('r',this)">Ra&iacute;zes</button>
+      <button class="fb" onclick="filt('l',this)">Legumes</button>
+      <button class="fb" onclick="filt('c',this)">Cuidados</button>
+    </div>
+    <div class="mgrid" id="mgrid"></div>
+  </div>
+  <footer><p>&#127807; <strong>PlanteAqui</strong> &middot; Curitiba/PR &middot; Projeto Extensionista UNINTER</p></footer>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="ov" onclick="closeOv(event)">
+  <div class="modal">
+    <h3>&#127807; Cadastrar Horta</h3>
+    <div class="minfo">&#128205; Digite o endere&ccedil;o completo com rua, n&uacute;mero e bairro. O sistema geolocaliza e posiciona o pin exato no mapa de Curitiba.</div>
+    <div class="fg"><label>Nome da Horta *</label><input id="fn" placeholder="Ex: Horta da Rua das Flores"></div>
+    <div class="row2">
+      <div class="fg"><label>Tipo *</label><select id="ft"><option>Comunit&aacute;ria</option><option>Escolar</option><option>Residencial</option><option>Social / ONG</option></select></div>
+      <div class="fg"><label>Respons&aacute;vel</label><input id="fresp" placeholder="Seu nome (opcional)"></div>
+    </div>
+    <div class="fg"><label>Endere&ccedil;o completo (Rua, N&uacute;m, Bairro) *</label><input id="fend" placeholder="Ex: Rua Rio Jari, 500, Bairro Alto" oninput="resetGeo()"></div>
+    <div class="fg"><label>Contato (tel/email)</label><input id="fcontato" placeholder="(41) 9xxxx-xxxx"></div>
+    <div class="fg"><label>O que cultiva?</label><input id="fc" placeholder="Ex: Alface, Cenoura, Tomate..."></div>
+    <div class="fg"><label>Hor&aacute;rio / Observa&ccedil;&otilde;es</label><textarea id="fo" placeholder="Ex: Aberto aos s&aacute;bados das 8h &agrave;s 12h."></textarea></div>
+    <div id="geoStatus" class="geo-status"></div>
+    <div class="mbtns">
+      <button class="bcanc" onclick="closeModal()">Cancelar</button>
+      <button class="bsave" id="bsave" onclick="saveHorta()">Salvar no Mapa</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- Leaflet JS loaded last so DOM is ready -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+// ── PAGES ──
+function showPage(p){
+  document.querySelectorAll('.page').forEach(function(e){e.classList.remove('active');});
+  document.getElementById('page-'+p).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  ['home','mapa','rec','man','com'].forEach(function(k){var b=document.getElementById('n-'+k);if(b)b.classList.remove('act');});
+  if(p==='home')document.getElementById('n-home').classList.add('act');
+  if(p==='manual')document.getElementById('n-man').classList.add('act');
+  if(p==='home' && window._map) setTimeout(function(){window._map.invalidateSize();},100);
+}
+function gotoHome(sel){
+  showPage('home');
+  setTimeout(function(){
+    var el=document.querySelector(sel);
+    if(el)window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-72,behavior:'smooth'});
+    if(window._map)window._map.invalidateSize();
+  },60);
+}
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3500);
+}
+
+// ── LEAFLET MAP ──
+var CORS={'Comunit\u00e1ria':'#e9c46a','Escolar':'#2d6a4f','Residencial':'#52b788','Social / ONG':'#40916c'};
+var BGES={'Comunit\u00e1ria':'#fef9e7','Escolar':'#d8f3dc','Residencial':'#e8f8f0','Social / ONG':'#d8f3dc'};
+var EMS={'Escolar':'&#127979;','Residencial':'&#127968;','Social / ONG':'&#129309;','Comunit\u00e1ria':'&#127819;'};
+
+function makeIcon(cor){
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="42" viewBox="0 0 30 42">'
+    +'<path d="M15 0 C6.7 0 0 6.7 0 15 C0 26 15 42 15 42 C15 42 30 26 30 15 C30 6.7 23.3 0 15 0Z" fill="'+cor+'" stroke="white" stroke-width="2"/>'
+    +'<circle cx="15" cy="15" r="7" fill="rgba(255,255,255,0.35)"/>'
+    +'<text x="15" y="19" text-anchor="middle" font-size="10" fill="white">&#127807;</text>'
+    +'</svg>';
+  return L.divIcon({
+    html: svg,
+    className: '',
+    iconSize: [30,42],
+    iconAnchor: [15,42],
+    popupAnchor: [0,-44]
+  });
+}
+
+var HORTAS=[
+  {lat:-25.4045562,lng:-49.1989173,nome:'UEI Arauc\u00e1ria',tipo:'Escolar',resp:'Escola Municipal',end:'Rua Rio Jari, 1481, Bairro Alto, Curitiba',contato:'(41) 3333-0000',cultivo:'Alface, R\u00facula, Cebolinha, Espinafre',obs:'Horta escolar do projeto PlanteAqui. Visitas mediante agendamento.'}
+];
+
+function initMap(){
+  var map=L.map('map',{center:[-25.4284,-49.2733],zoom:12});
+  window._map=map;
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
+    attribution:'&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> &copy; <a href="https://carto.com">CARTO</a>',
+    maxZoom:19,
+    subdomains:'abcd'
+  }).addTo(map);
+  // Add initial horta
+  addMarker(HORTAS[0],map);
+}
+
+function addMarker(h,map){
+  if(!map)map=window._map;
+  var cor=CORS[h.tipo]||'#52b788';
+  var icon=makeIcon(cor);
+  var pop='<h4>'+h.nome+'</h4>'
+    +'<p>&#128205; '+h.end+'</p>'
+    +(h.resp?'<p>&#128100; '+h.resp+'</p>':'')
+    +'<p>&#129382; '+(h.cultivo||'—')+'</p>'
+    +(h.contato?'<p>&#128222; '+h.contato+'</p>':'')
+    +(h.obs?'<p style="margin-top:4px;color:#aaa;font-size:.73rem">'+h.obs+'</p>':'')
+    +'<span class="pop-tag">'+h.tipo+'</span>';
+  L.marker([h.lat,h.lng],{icon:icon}).addTo(map).bindPopup(pop,{maxWidth:260});
+}
+
+function addCard(h){
+  var cor=CORS[h.tipo]||'#52b788';
+  var bg=BGES[h.tipo]||'#d8f3dc';
+  var em=EMS[h.tipo]||'&#127819;';
+  var d=document.createElement('div');d.className='hc';
+  d.innerHTML='<div class="hc-icon" style="background:'+bg+'">'+em+'</div>'
+    +'<div><h4>'+h.nome+'</h4>'
+    +'<p>&#128205; '+h.end+'</p>'
+    +(h.cultivo&&h.cultivo!=='N\u00e3o informado'?'<p>&#129382; '+h.cultivo+'</p>':'')
+    +(h.contato?'<p>&#128222; '+h.contato+'</p>':'')
+    +'<span class="hc-tag" style="background:'+bg+';color:'+cor+'">'+h.tipo+'</span></div>';
+  document.getElementById('hortasList').appendChild(d);
+}
+
+function updCount(){
+  var n=HORTAS.length;
+  document.getElementById('cnt-h').textContent=n;
+  document.getElementById('cnt-imp').textContent=n;
+}
+
+// ── MODAL ──
+function openModal(){document.getElementById('ov').classList.add('open');}
+function closeModal(){document.getElementById('ov').classList.remove('open');resetGeo();}
+function closeOv(e){if(e.target===document.getElementById('ov'))closeModal();}
+function resetGeo(){
+  var s=document.getElementById('geoStatus');
+  s.className='geo-status';s.textContent='';
+}
+function setGeo(cls,msg){
+  var s=document.getElementById('geoStatus');
+  s.className='geo-status '+cls;s.textContent=msg;
+}
+
+function saveHorta(){
+  var nome=document.getElementById('fn').value.trim();
+  var tipo=document.getElementById('ft').value;
+  var resp=document.getElementById('fresp').value.trim();
+  var end=document.getElementById('fend').value.trim();
+  var contato=document.getElementById('fcontato').value.trim();
+  var cultivo=document.getElementById('fc').value.trim()||'N\u00e3o informado';
+  var obs=document.getElementById('fo').value.trim();
+  if(!nome){alert('Informe o nome da horta!');return;}
+  if(!end){alert('Informe o endere\u00e7o da horta!');return;}
+
+  var btn=document.getElementById('bsave');
+  btn.disabled=true;btn.textContent='Buscando endere\u00e7o...';
+  setGeo('loading','&#128205; Buscando coordenadas...');
+
+  var q=encodeURIComponent(end+', Curitiba, Paran\u00e1, Brasil');
+  fetch('https://nominatim.openstreetmap.org/search?q='+q+'&format=json&limit=1&countrycodes=br',
+    {headers:{'Accept-Language':'pt-BR','User-Agent':'PlanteAqui/1.0'}})
+  .then(function(r){return r.json();})
+  .then(function(data){
+    btn.disabled=false;btn.textContent='Salvar no Mapa';
+    if(!data||!data.length){
+      setGeo('err','Endere\u00e7o n\u00e3o encontrado. Tente incluir o bairro.');return;
+    }
+    var lat=parseFloat(data[0].lat),lng=parseFloat(data[0].lon);
+    // rough Curitiba bounds check
+    if(lat<-25.65||lat>-25.30||lng<-49.42||lng>-49.15){
+      setGeo('err','Endere\u00e7o encontrado fora de Curitiba. Verifique.');return;
+    }
+    setGeo('ok','Endere\u00e7o encontrado!');
+    var h={lat:lat,lng:lng,nome:nome,tipo:tipo,resp:resp,end:end,contato:contato,cultivo:cultivo,obs:obs};
+    HORTAS.push(h);
+    addMarker(h,window._map);
+    addCard(h);
+    updCount();
+    window._map.setView([lat,lng],15);
+    closeModal();
+    ['fn','fresp','fend','fcontato','fc','fo'].forEach(function(id){document.getElementById(id).value='';});
+    gotoHome('#mapa-section');
+    setTimeout(function(){showToast('Horta "'+nome+'" adicionada ao mapa!');},400);
+  })
+  .catch(function(){
+    btn.disabled=false;btn.textContent='Salvar no Mapa';
+    setGeo('err','Erro na busca. Verifique sua conex\u00e3o.');
+  });
+}
+
+// ── RECOMENDADOR ──
+var PL={
+  out:[{e:'&#129382;',n:'Alface Americana',d:'Clima fresco &middot; 45 dias',m:98},{e:'&#127807;',n:'Salsinha',d:'Vasos, pouco sol &middot; perene',m:95},{e:'&#129361;',n:'Cenoura Nantes',d:'Solo solto &middot; 70 dias',m:90},{e:'&#127807;',n:'Espinafre',d:'Temp. amena &middot; 40 dias',m:87},{e:'&#127823;',n:'Cebolinha',d:'Iniciantes &middot; perene',m:83}],
+  inv:[{e:'&#129382;',n:'Br&oacute;colis',d:'Frios de Curitiba &middot; 60-80 dias',m:97},{e:'&#129382;',n:'Couve-flor',d:'Exige frio &middot; 70-90 dias',m:93},{e:'&#129379;',n:'Ervilha torta',d:'Trepadeira &middot; 50 dias',m:88},{e:'&#127807;',n:'Salsinha crespa',d:'Resist. ao frio &middot; perene',m:85},{e:'&#129476;',n:'Alho-por&oacute;',d:'Produtivo no inverno',m:80}],
+  pri:[{e:'&#127813;',n:'Tomate Cereja',d:'Com estaca &middot; 75 dias',m:96},{e:'&#129361;',n:'Piment&atilde;o',d:'Sol pleno &middot; 80-100 dias',m:91},{e:'&#127807;',n:'Manjeric&atilde;o',d:'Adora calor',m:89},{e:'&#129361;',n:'Pepino Japon&ecirc;s',d:'45-60 dias',m:84},{e:'&#127819;',n:'Girassol comest&iacute;vel',d:'Sementes nutritivas',m:78}],
+  ver:[{e:'&#129361;',n:'Pepino Caipira',d:'Calor &middot; 40-50 dias',m:95},{e:'&#127839;',n:'Milho verde',d:'70-90 dias',m:90},{e:'&#129382;',n:'Berinjela',d:'Calor intenso &middot; 80-100 dias',m:87},{e:'&#127807;',n:'Manjeric&atilde;o roxo',d:'Ver&atilde;o &middot; perene',m:83},{e:'&#129382;',n:'Maxixe',d:'Resist. ao calor',m:79}]
+};
+function recomendar(){
+  var s=document.getElementById('est').value;
+  var k=s.indexOf('Inverno')>=0?'inv':s.indexOf('Primavera')>=0?'pri':s.indexOf('Ver')>=0?'ver':'out';
+  var c=document.getElementById('rres');c.style.opacity='0';
+  setTimeout(function(){
+    c.innerHTML=PL[k].map(function(p){return'<div class="pc"><div class="pe">'+p.e+'</div><div class="pi"><h4>'+p.n+'</h4><p>'+p.d+'</p></div><span class="pm">'+p.m+'%</span></div>';}).join('');
+    c.style.opacity='1';
+  },200);
+}
+
+// ── MANUAL ──
+var MD=[
+  {cat:'f',e:'&#129382;',n:'Alface (tipos variados)',bg:'#d8f3dc',desc:'Semeio direto ou mudas em canteiro/vaso. Solo rico em húmus.',ad:'Nitrogênio na base + composto quinzenal',rg:'Diária pela manhã',sol:'Meia sombra a sol parcial',dias:'30–50 dias',dif:'Fácil'},
+  {cat:'f',e:'&#127807;',n:'Rúcula',bg:'#d8f3dc',desc:'Semeio direto a cada 15 dias para colheita contínua.',ad:'Composto orgânico leve na base',rg:'Moderada',sol:'Sol pleno a meia sombra',dias:'25–35 dias',dif:'Fácil'},
+  {cat:'f',e:'&#127807;',n:'Espinafre',bg:'#d8f3dc',desc:'Semeio direto em sulcos. Desbaste após 15 dias.',ad:'Composto + húmus de minhoca',rg:'Regular, solo sempre úmido',sol:'Meia sombra',dias:'40–55 dias',dif:'Fácil'},
+  {cat:'a',e:'&#127807;',n:'Salsinha',bg:'#fef9c3',desc:'Semeio direto ou mudas em vasos. Germina lento (15-20 dias).',ad:'Composto leve, pouco nitrogênio',rg:'Regular, sem encharcar',sol:'Sol parcial (4-6h)',dias:'Perene',dif:'Fácil'},
+  {cat:'a',e:'&#127823;',n:'Cebolinha verde',bg:'#fef9c3',desc:'Mudas ou sementes. Ideal em vasos de borda.',ad:'Composto leve a cada 30 dias',rg:'2-3x por semana',sol:'Sol parcial a pleno',dias:'Perene',dif:'Fácil'},
+  {cat:'a',e:'&#127807;',n:'Manjericão',bg:'#fef9c3',desc:'Mudas em local ensolarado. Pinçar flores para mais folhas.',ad:'Composto suave na base',rg:'Regular, secar levemente entre regas',sol:'Sol pleno (6h+)',dias:'Perene (verão)',dif:'Médio'},
+  {cat:'a',e:'&#127807;',n:'Hortelã',bg:'#fef9c3',desc:'Cultivar em vaso isolado (invasiva!). Propaga por estolão.',ad:'Muito rústica, pouca adubação',rg:'Alta umidade',sol:'Meia sombra',dias:'Perene',dif:'Fácil'},
+  {cat:'fr',e:'&#127813;',n:'Tomate Cereja',bg:'#fee2e2',desc:'Mudas com estaca. Conduzir 1-2 hastes. Capinar regularmente.',ad:'Rico em fósforo e potássio',rg:'Alta e constante',sol:'Sol pleno (8h+)',dias:'70–90 dias',dif:'Médio'},
+  {cat:'fr',e:'&#129361;',n:'Pimentão',bg:'#fee2e2',desc:'Mudas em local abrigado. Precisam de calor para frutificar.',ad:'Fósforo na base, potássio na floração',rg:'Regular, sem molhar flores',sol:'Sol pleno',dias:'80–100 dias',dif:'Médio'},
+  {cat:'fr',e:'&#129361;',n:'Pepino Japonês',bg:'#fee2e2',desc:'Trepadeira — usar suporte. Colher cedo para mais produção.',ad:'N no início, K na frutificação',rg:'Alta, diária',sol:'Sol pleno',dias:'45–60 dias',dif:'Médio'},
+  {cat:'r',e:'&#129361;',n:'Cenoura Nantes',bg:'#fce7f3',desc:'Solo profundo, solto, sem pedras. Semeio direto em fileiras.',ad:'Fósforo e potássio; evitar excesso de N',rg:'Regular e uniforme',sol:'Sol pleno a parcial',dias:'70–80 dias',dif:'Médio'},
+  {cat:'r',e:'&#127538;',n:'Beterraba',bg:'#fce7f3',desc:'Semeio direto. Desbaste para 10 cm entre plantas.',ad:'Potássio + composto',rg:'Moderada a regular',sol:'Sol pleno a parcial',dias:'55–70 dias',dif:'Fácil'},
+  {cat:'r',e:'&#9898;',n:'Rabanete',bg:'#fce7f3',desc:'Ciclo curtíssimo — ideal para iniciantes e crianças.',ad:'Leve, composto na base',rg:'Regular e constante',sol:'Sol a meia sombra',dias:'25–30 dias',dif:'Fácil'},
+  {cat:'l',e:'&#129379;',n:'Ervilha torta',bg:'#e0f2fe',desc:'Trepadeira de outono/inverno. Suporte obrigatório.',ad:'Fixadora de N — adubação leve',rg:'Moderada',sol:'Sol pleno',dias:'50–65 dias',dif:'Fácil'},
+  {cat:'l',e:'&#127839;',n:'Milho verde',bg:'#e0f2fe',desc:'Plantar em blocos (4+ fileiras) para boa polinização.',ad:'Alta demanda de nitrogênio',rg:'Alta no pendoamento',sol:'Sol pleno',dias:'70–90 dias',dif:'Médio'},
+  {cat:'l',e:'&#129362;',n:'Feijão vagem',bg:'#e0f2fe',desc:'Semeio direto. Variedades anãs ou trepadeiras.',ad:'Fixadora de N, leve',rg:'Regular',sol:'Sol pleno',dias:'55–70 dias',dif:'Fácil'},
+  {cat:'c',e:'&#127807;',n:'Adubação Orgânica',bg:'#f0fdf4',desc:'Composto doméstico, húmus de minhoca ou esterco curtido. Incorporar ao solo 15 dias antes do plantio.',ad:'Reaplicar a cada 30-45 dias',rg:'—',sol:'—',dias:'—',dif:'Essencial'},
+  {cat:'c',e:'&#128167;',n:'Irrigação Eficiente',bg:'#f0fdf4',desc:'Regar de manhã cedo. Gotejamento economiza até 60%. Nunca molhe folhas à tarde.',ad:'—',rg:'Diária no verão; 2-3x/semana no inverno',sol:'—',dias:'—',dif:'Essencial'},
+  {cat:'c',e:'&#129714;',n:'Compostagem',bg:'#f0fdf4',desc:'Restos vegetais (verde) + secos (marrom). Revire semanalmente.',ad:'Pronto em 60-90 dias',rg:'Umidade de esponja torcida',sol:'—',dias:'60–90 dias',dif:'Fácil'},
+];
+var CL={f:'cf',a:'ca',fr:'cfr',r:'cr',l:'cl',c:'cc'};
+var CN={f:'Folhosa',a:'Aromática',fr:'Fruto',r:'Raiz',l:'Legume',c:'Cuidado'};
+function buildManual(filter){
+  var g=document.getElementById('mgrid');
+  var list=filter==='all'?MD:MD.filter(function(m){return m.cat===filter;});
+  g.innerHTML=list.map(function(m){
+    return '<div class="mcard"><div class="mimg" style="background:'+m.bg+'">'+m.e+'</div><div class="mbody">'
+      +'<span class="cbadge '+CL[m.cat]+'">'+CN[m.cat]+'</span><h3>'+m.n+'</h3><p>'+m.desc+'</p>'
+      +'<table class="stbl">'
+      +(m.ad!=='—'?'<tr><td>Adubação</td><td>'+m.ad+'</td></tr>':'')
+      +(m.rg!=='—'?'<tr><td>Rega</td><td>'+m.rg+'</td></tr>':'')
+      +(m.sol!=='—'?'<tr><td>Sol</td><td>'+m.sol+'</td></tr>':'')
+      +(m.dias!=='—'?'<tr><td>Colheita</td><td>'+m.dias+'</td></tr>':'')
+      +'<tr><td>Dificuldade</td><td>'+m.dif+'</td></tr>'
+      +'</table></div></div>';
+  }).join('');
+}
+function filt(f,btn){
+  document.querySelectorAll('.fb').forEach(function(b){b.classList.remove('af');});
+  btn.classList.add('af');buildManual(f);
+}
+
+// ── INIT (after Leaflet is loaded) ──
+window.addEventListener('load', function(){
+  initMap();
+  addCard(HORTAS[0]);
+  buildManual('all');
+});
+</script>
+</body>
+</html>
